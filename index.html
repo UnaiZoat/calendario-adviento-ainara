@@ -112,8 +112,70 @@
       if(d.tipo==='ahorcado'){const word=d.palabraSecreta.toLocaleUpperCase('es'),alphabet='ABCDEFGHIJKLMNÑOPQRSTUVWXYZ',pad=document.createElement('div'),display=document.createElement('div'),lives=document.createElement('div');pad.className='letter-pad';display.className='hang-word';lives.className='life-hearts';let misses=0,guessed=new Set();const draw=()=>{display.textContent=[...word].map(ch=>guessed.has(ch)?ch:'＿').join(' ');lives.textContent='♥ '.repeat(6-misses)+'♡ '.repeat(misses);if([...word].every(ch=>guessed.has(ch)))premio();else if(misses>=6){status.textContent=`Secreto: ${word}. Pulsa «Reintentar».`;pad.querySelectorAll('button').forEach(b=>b.disabled=true);const again=document.createElement('button');again.className='btn';again.textContent='Reintentar';again.onclick=()=>{misses=0;guessed.clear();pad.querySelectorAll('button').forEach(b=>b.disabled=false);again.remove();draw()};g.append(again)}};for(const ch of alphabet){const b=document.createElement('button');b.textContent=ch;b.onclick=()=>{if(guessed.has(ch))return;guessed.add(ch);b.disabled=true;if(!word.includes(ch))misses++;draw()};pad.append(b)}draw();g.append(lives,display,pad,status);return}
       if(d.tipo==='balanza'){let chosen=new Set();const list=document.createElement('div'),sum=document.createElement('div'),scale=document.createElement('div');list.className='gift-list';sum.className='game-status';scale.className='balance-visual';scale.textContent='⚖️';const render=()=>{sum.textContent=`Peso: ${[...chosen].reduce((n,i)=>n+d.regalos[i].peso,0)} / ${d.objetivo} · ${chosen.size} / 3 regalos`;list.innerHTML='';d.regalos.forEach((gift,i)=>{const b=document.createElement('button');b.className='gift-option'+(chosen.has(i)?' chosen':'');b.textContent=`${gift.nombre} · ${gift.peso}`;b.onclick=()=>{if(chosen.has(i))chosen.delete(i);else if(chosen.size<3)chosen.add(i);render()};list.append(b)});if(chosen.size===3){const n=[...chosen].reduce((a,i)=>a+d.regalos[i].peso,0);if(n===d.objetivo)premio();else status.textContent='La balanza no está equilibrada: cambia algún regalo.'}else status.textContent='Elige exactamente tres regalos.'};render();g.append(scale,list,sum,status);return}
       if(d.tipo==='trivia'){let q=0;const question=document.createElement('div'),options=document.createElement('div');options.className='trivia-options';const render=()=>{if(q>=d.preguntas.length){premio();return}const item=d.preguntas[q];question.textContent=`${q+1} / ${d.preguntas.length} · ${item.pregunta}`;options.innerHTML='';item.opciones.forEach((text,i)=>{const b=document.createElement('button');b.textContent=text;b.onclick=()=>{if(i===item.correcta){q++;status.textContent='¡Correcto!';render()}else{q=0;status.textContent='Vuelve al principio y prueba otra vez.';render()}};options.append(b)})};render();g.append(question,options,status);return}
-      if(d.tipo==='constelacion'){const canvas=document.createElement('canvas');canvas.className='constellation-canvas';canvas.width=360;canvas.height=300;canvas.setAttribute('aria-label','Toca las estrellas numeradas en orden para dibujar un corazón');g.append(status,canvas);const ctx=canvas.getContext('2d'),pts=[[180,56],[132,34],[76,58],[60,112],[94,164],[180,246],[266,164],[300,112]],draw=()=>{ctx.clearRect(0,0,360,300);ctx.strokeStyle='#e4c16c';ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<Math.min(step,8);i++){const p=pts[i];if(i===0)ctx.moveTo(...p);else ctx.lineTo(...p)}if(step===8)ctx.closePath();ctx.stroke();pts.forEach(([x,y],i)=>{ctx.beginPath();ctx.fillStyle=i<step?'#f4d98b':'#fff3cc';ctx.shadowColor='#e4c16c';ctx.shadowBlur=10;ctx.arc(x,y,10,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#17221e';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),x,y)})};let step=0;draw();canvas.onpointerdown=e=>{e.preventDefault();const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*360/r.width,y=(e.clientY-r.top)*300/r.height,idx=step;if(idx<8&&Math.hypot(x-pts[idx][0],y-pts[idx][1])<27){step++;draw();status.textContent=step<8?`Estrella ${step} / 8`:'¡Corazón completo!';if(step===8)premio()}else status.textContent=`Busca la estrella ${step+1}.`};return}
-    }
+      if(d.tipo==='constelacion'){
+  const canvas=document.createElement('canvas');
+  canvas.className='constellation-canvas';
+  canvas.width=360;
+  canvas.height=300;
+  canvas.setAttribute('aria-label','Toca las estrellas numeradas en orden para dibujar un corazón');
+  const finishBtn=document.createElement('button');
+  finishBtn.type='button';
+  finishBtn.className='btn';
+  finishBtn.textContent='Te Quiero';
+  finishBtn.style.marginTop='14px';
+  finishBtn.style.display='none';
+  finishBtn.onclick=()=>premio();
+  g.append(status,canvas,finishBtn);
+  const ctx=canvas.getContext('2d'),
+    pts=[[180,56],[132,34],[76,58],[60,112],[94,164],[180,246],[266,164],[300,112]],
+    draw=()=>{
+      ctx.clearRect(0,0,360,300);
+      ctx.strokeStyle='#e4c16c';
+      ctx.lineWidth=3;
+      ctx.beginPath();
+      for(let i=0;i<Math.min(step,8);i++){
+        const p=pts[i];
+        if(i===0)ctx.moveTo(...p);
+        else ctx.lineTo(...p);
+      }
+      if(step===8)ctx.closePath();
+      ctx.stroke();
+      pts.forEach(([x,y],i)=>{
+        ctx.beginPath();
+        ctx.fillStyle=i<step?'#f4d98b':'#fff3cc';
+        ctx.shadowColor='#e4c16c';
+        ctx.shadowBlur=10;
+        ctx.arc(x,y,10,0,Math.PI*2);
+        ctx.fill();
+        ctx.shadowBlur=0;
+        ctx.fillStyle='#17221e';
+        ctx.font='bold 12px sans-serif';
+        ctx.textAlign='center';
+        ctx.textBaseline='middle';
+        ctx.fillText(String(i+1),x,y);
+      });
+    };
+  let step=0;
+  draw();
+  canvas.onpointerdown=e=>{
+    e.preventDefault();
+    if(step===8)return;
+    const r=canvas.getBoundingClientRect(),
+      x=(e.clientX-r.left)*360/r.width,
+      y=(e.clientY-r.top)*300/r.height,
+      idx=step;
+    if(idx<8&&Math.hypot(x-pts[idx][0],y-pts[idx][1])<27){
+      step++;
+      draw();
+      status.textContent=step<8?`Estrella ${step} / 8`:'¡Corazón completo!';
+      if(step===8){
+        canvas.onpointerdown=null;
+        finishBtn.style.display='inline-block';
+      }
+    }else status.textContent=`Busca la estrella ${step+1}.`;
+  };
+  return;
+}}
     function montarJuego(){const g=document.getElementById('game');g.innerHTML='';g.classList.remove('newgame');const d=diaActivo;document.getElementById('answerForm').style.display=completedBeforeModal?'none':d.tipo==='texto'?'flex':'none';if(completedBeforeModal||d.tipo==='texto')return;if((d.dia>=12&&d.dia<=22)||d.modoJuego==='pulsar-corazones'){montarMinijuego(d,g);return}
       if(d.tipo==='candado'){g.innerHTML='<div class="lock-arc" id="arc">♙</div><div class="lockbox"></div><button class="btn" id="unlock">Abrir candado</button>';let nums=[0,0,0,0];const box=g.querySelector('.lockbox');nums.forEach((_,i)=>box.insertAdjacentHTML('beforeend',`<div class="wheel"><button data-i="${i}" data-v="1">＋</button><b>0</b><button data-i="${i}" data-v="-1">−</button></div>`));box.onclick=e=>{const i=+e.target.dataset.i;if(Number.isInteger(i)){nums[i]=(nums[i]+ +e.target.dataset.v+10)%10;box.children[i].querySelector('b').textContent=nums[i]}};g.querySelector('#unlock').onclick=()=>{if(nums.join('')===(d.combinacion||'2202')){g.querySelector('#arc').classList.add('opened');setTimeout(premio,500)}else document.getElementById('error').textContent='La combinación aún no abre el secreto.'};return}
       if(d.tipo==='sudoku'){const solution=d.sudoku.solucion, blanks=[[0,0],[0,1],[1,2],[2,0],[3,3]],grid=document.createElement('div');grid.className='game-grid sudoku';for(let r=0;r<4;r++)for(let c=0;c<4;c++){const b=document.createElement('button'),empty=blanks.some(([x,y])=>x===r&&y===c);b.className='game-cell'+(d.sudoku.clave.some(([x,y])=>x===r&&y===c)?' key':'');if(empty){b.textContent='·';b.dataset.value='';b.onclick=()=>{const v=(+(b.dataset.value||0)%4)+1;b.dataset.value=v;b.textContent=v}}else{b.textContent=solution[r][c];b.disabled=true}grid.append(b)}g.append(grid);const button=document.createElement('button');button.className='btn';button.textContent='Comprobar sudoku';button.onclick=()=>{const ok=[...grid.children].every((b,i)=>b.textContent===solution[Math.floor(i/4)][i%4]);if(ok){document.getElementById('riddle').textContent='¡22! Dos doses, dos corazones que siempre se eligen.';premio()}else document.getElementById('error').textContent='Revisa las filas: las casillas doradas revelan el 22.'};g.append(button);return}
